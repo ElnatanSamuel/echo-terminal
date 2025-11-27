@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply antialiased;
+}
+
+.glass-bg {
+  /* Midnight: deep navy */
+  background: radial-gradient(circle at top left, #111827, #020617 65%);
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.light-glass-bg {
+  /* Nova: solid dark purple */
+  background-color: #1a1033;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-ocean-bg {
+  /* Ocean: dark blue editor-style */
+  background-color: #081826;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.sidebar-ocean-bg {
+  /* Ocean sidebar: slightly lighter */
+  background-color: #0b2436;
+}
+
+.theme-teal-bg {
+  /* Teal: solid teal like Warp theme picker bg */
+  background-color: #02363b;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-green-bg {
+  /* Green: solid aqua/green like neofetch screenshot */
+  background-color: #003b2f;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.terminal-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background-color: #e5e7eb;
+  margin-bottom: -0.1em;
+  animation: terminal-cursor-blink 1s steps(1, end) infinite;
+}
+
+@keyframes terminal-cursor-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.01%,
+  100% {
+    opacity: 0;
+  }
+}
