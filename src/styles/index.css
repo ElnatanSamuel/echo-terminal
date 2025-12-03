@@ -47,6 +47,66 @@ body {
   backdrop-filter: blur(32px) saturate(150%);
 }
 
+.theme-carbon-bg {
+  /* Carbon: ultra-dark with cool blue accent */
+  background-color: #0d0d0d;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-monoslate-bg {
+  /* MonoSlate: Nord-inspired dark gray */
+  background-color: #1a1a1a;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-noirblue-bg {
+  /* Noir Blue: dark navy premium */
+  background-color: #0b1120;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-obsidian-bg {
+  /* Pure Obsidian: pure black */
+  background-color: #000000;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-vaporgray-bg {
+  /* Vapor Gray: soft gray */
+  background-color: #151515;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-glassfrost-bg {
+  /* Glass Frost: blurred dark overlay */
+  background-color: rgba(25, 25, 25, 0.65);
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-cybermint-bg {
+  /* Cyber Mint */
+  background-color: #0c0c0c;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-deepindigo-bg {
+  /* Deep Indigo */
+  background-color: #0f1025;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-steelnight-bg {
+  /* Steel Night */
+  background-color: #121417;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+.theme-ambercode-bg {
+  /* Amber Code */
+  background-color: #141414;
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
 .terminal-cursor {
   display: inline-block;
   width: 0.6em;

@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import OutputList from "./OutputList.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { runCommand } from "../ipc.js";
+import { getThemeTokens } from "../themeTokens.js";
 
 let sessionCounter = 1;
 
@@ -98,26 +99,30 @@ export default function TerminalLayout({ theme, onThemeChange }) {
     return session.title.toLowerCase().includes(q);
   });
 
-  let bgClass = "glass-bg";
-  if (theme === "midnight") bgClass = "glass-bg";
-  else if (theme === "frost") bgClass = "light-glass-bg"; // Nova
-  else if (theme === "ocean") bgClass = "theme-ocean-bg";
-  else if (theme === "green") bgClass = "theme-green-bg";
+  const tokens = getThemeTokens(theme);
 
-  const glassClass = `${bgClass} text-slate-100`;
+  let bgClass = "theme-carbon-bg";
+  if (theme === "carbon") bgClass = "theme-carbon-bg";
+  else if (theme === "monoslate") bgClass = "theme-monoslate-bg";
+  else if (theme === "obsidian") bgClass = "theme-obsidian-bg";
+  else if (theme === "deepindigo") bgClass = "theme-deepindigo-bg";
+  else if (theme === "amber") bgClass = "theme-ambercode-bg";
+
+  const glassClass = bgClass;
 
   let sidebarBgClass = "";
-  if (theme === "ocean") sidebarBgClass = "sidebar-ocean-bg";
 
   const sidebarWidth = isSidebarCollapsed ? "w-16" : "w-64";
 
   return (
     <div
       className={`${glassClass} w-full h-full flex flex-col overflow-hidden`}
+      style={{ color: tokens.foreground }}
     >
       <div className="flex flex-1 overflow-hidden">
         <aside
-          className={`${sidebarWidth} ${sidebarBgClass} border-r border-white/10 px-3 py-3 text-xs flex flex-col gap-3 transition-all duration-200`}
+          className={`${sidebarWidth} ${sidebarBgClass} border-r px-3 py-3 text-xs flex flex-col gap-3 transition-all duration-200`}
+          style={{ borderColor: tokens.border }}
         >
           <div className="flex items-center justify-between">
             {isSidebarCollapsed ? (
@@ -155,7 +160,8 @@ export default function TerminalLayout({ theme, onThemeChange }) {
               <button
                 type="button"
                 onClick={handleNewSession}
-                className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] transition-colors"
+                className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border text-[11px] transition-colors"
+                style={{ borderColor: tokens.border }}
               >
                 <span className="text-base leading-none">＋</span>
                 <span>New terminal</span>
@@ -170,10 +176,14 @@ export default function TerminalLayout({ theme, onThemeChange }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search terminals"
-                  className="w-full pl-6 pr-2 py-1.5 rounded-lg bg-white/5 border border-white/10 text-[11px] placeholder:text-slate-500 outline-none focus:border-sky-400/70"
+                  className="w-full pl-6 pr-2 py-1.5 rounded-lg bg-white/5 border text-[11px] placeholder:text-slate-500 outline-none"
+                  style={{ borderColor: tokens.border }}
                 />
               </div>
-              <div className="text-[10px] uppercase tracking-[0.16em] text-slate-400 mt-1">
+              <div
+                className="text-[10px] uppercase tracking-[0.16em] mt-1"
+                style={{ color: tokens.dim }}
+              >
                 Your terminals
               </div>
 
@@ -186,10 +196,11 @@ export default function TerminalLayout({ theme, onThemeChange }) {
                       type="button"
                       onClick={() => handleSelectSession(session.id)}
                       className={`w-full text-left px-2 py-1.5 rounded-lg text-[11px] truncate ${
-                        isActive
-                          ? "bg-white/10 text-slate-50"
-                          : "text-slate-200/80 hover:bg-white/5"
+                        isActive ? "bg-white/10" : "hover:bg-white/5"
                       }`}
+                      style={{
+                        color: isActive ? tokens.foreground : tokens.dim,
+                      }}
                     >
                       {session.title}
                     </button>
@@ -202,7 +213,8 @@ export default function TerminalLayout({ theme, onThemeChange }) {
               <button
                 type="button"
                 onClick={handleNewSession}
-                className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/15 text-slate-200/80 hover:bg-white/5"
+                className="w-8 h-8 flex items-center justify-center rounded-lg border hover:bg-white/5"
+                style={{ borderColor: tokens.border, color: tokens.dim }}
                 title="New terminal"
               >
                 <span className="text-base leading-none">＋</span>
@@ -222,9 +234,10 @@ export default function TerminalLayout({ theme, onThemeChange }) {
                       key={session.id}
                       type="button"
                       onClick={() => handleSelectSession(session.id)}
-                      className={`w-7 h-7 rounded-lg border border-white/15 flex items-center justify-center text-[10px] ${
+                      className={`w-7 h-7 rounded-lg border flex items-center justify-center text-[10px] ${
                         isActive ? "bg-white/20" : "bg-transparent"
                       }`}
+                      style={{ borderColor: tokens.border, color: tokens.dim }}
                       title={session.title}
                     >
                       <span className="leading-none">⌘</span>
@@ -245,20 +258,29 @@ export default function TerminalLayout({ theme, onThemeChange }) {
           </div>
 
           <div className="flex-1 overflow-y-auto px-0 pt-4 pb-2">
-            <OutputList outputs={activeSession?.outputs || []} />
+            <OutputList outputs={activeSession?.outputs || []} theme={theme} />
           </div>
 
-          <div className="px-2 pb-4  pt-4 flex items-center font-mono text-[13px] text-slate-100 border-t border-white/10">
+          <div
+            className="px-2 pb-4  pt-4 flex items-center font-mono text-[13px] border-t"
+            style={{
+              color: tokens.foreground,
+              borderTopColor: tokens.border,
+            }}
+          >
             <div className="flex-1">
-              <span className="text-emerald-300">user</span>
-              <span className="text-slate-500">@</span>
-              <span className="text-sky-300">echo</span>
-              <span className="text-slate-500"> </span>
-              <span className="text-indigo-300">~</span>
-              <span className="text-slate-500"> </span>
-              <span className="text-emerald-300">%</span>
+              <span style={{ color: tokens.accent }}>user</span>
+              <span style={{ color: tokens.dim }}>@</span>
+              <span style={{ color: tokens.accent }}>echo</span>
+              <span style={{ color: tokens.dim }}> </span>
+              <span style={{ color: tokens.dim }}>~</span>
+              <span style={{ color: tokens.dim }}> </span>
+              <span style={{ color: tokens.accent }}>%</span>
               {currentInput && (
-                <span className="text-slate-100"> {currentInput}</span>
+                <span style={{ color: tokens.foreground }}>
+                  {" "}
+                  {currentInput}
+                </span>
               )}
               <span className="terminal-cursor ml-1" />
             </div>
