@@ -1,8 +1,11 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import OutputList from "./OutputList.jsx";
 import ThemeToggle from "./ThemeToggle.jsx";
 import { runCommand } from "../ipc.js";
 import { getThemeTokens } from "../themeTokens.js";
+import ApiKeyPrompt from "./ApiKeyPrompt.jsx";
+import { hasApiKey, saveApiKey } from "../ai/geminiClient.js";
+import { processUserRequest } from "../ai/nlpEngine.js";
 
 let sessionCounter = 1;
 
@@ -27,8 +30,14 @@ export default function TerminalLayout({ theme, onThemeChange }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [currentInput, setCurrentInput] = useState("");
+  const [showApiKeyPrompt, setShowApiKeyPrompt] = useState(false);
+  const [pendingAiInput, setPendingAiInput] = useState(null);
 
   const hiddenInputRef = useRef(null);
+
+  useEffect(() => {
+    hiddenInputRef.current?.focus();
+  }, []);
 
   const activeSession =
     sessions.find((s) => s.id === activeSessionId) || sessions[0];
@@ -59,6 +68,83 @@ export default function TerminalLayout({ theme, onThemeChange }) {
           : session
       )
     );
+
+    const trimmed = input.trim();
+    const isAi = trimmed.toLowerCase().startsWith("ai ");
+
+    if (isAi) {
+      const query = trimmed.slice(3).trim();
+      if (!hasApiKey()) {
+        setPendingAiInput(query);
+        setShowApiKeyPrompt(true);
+        setSessions((prev) =>
+          prev.map((session) =>
+            session.id !== activeSessionId
+              ? session
+              : {
+                  ...session,
+                  outputs: session.outputs.map((item) =>
+                    item.id === pendingId
+                      ? {
+                          ...item,
+                          output:
+                            "Gemini API key is missing. Add it to use the AI pipeline.",
+                          status: "error",
+                        }
+                      : item
+                  ),
+                }
+          )
+        );
+        return;
+      }
+
+      try {
+        const plan = await processUserRequest(query, {
+          os: window.navigator?.platform || "unknown",
+          shell: "zsh",
+        });
+
+        setSessions((prev) =>
+          prev.map((session) =>
+            session.id !== activeSessionId
+              ? session
+              : {
+                  ...session,
+                  outputs: session.outputs.map((item) =>
+                    item.id === pendingId
+                      ? {
+                          ...item,
+                          output: JSON.stringify(plan, null, 2),
+                          status: plan.type === "ok" ? "success" : "info",
+                        }
+                      : item
+                  ),
+                }
+          )
+        );
+      } catch (err) {
+        setSessions((prev) =>
+          prev.map((session) =>
+            session.id !== activeSessionId
+              ? session
+              : {
+                  ...session,
+                  outputs: session.outputs.map((item) =>
+                    item.id === pendingId
+                      ? {
+                          ...item,
+                          output: `AI pipeline error: ${err.message}`,
+                          status: "error",
+                        }
+                      : item
+                  ),
+                }
+          )
+        );
+      }
+      return;
+    }
 
     const res = await runCommand(input);
 
@@ -119,6 +205,22 @@ export default function TerminalLayout({ theme, onThemeChange }) {
       className={`${glassClass} w-full h-full flex flex-col overflow-hidden`}
       style={{ color: tokens.foreground }}
     >
+      <ApiKeyPrompt
+        open={showApiKeyPrompt}
+        onCancel={() => {
+          setShowApiKeyPrompt(false);
+          setPendingAiInput(null);
+        }}
+        onSave={async (key) => {
+          saveApiKey(key);
+          setShowApiKeyPrompt(false);
+          const pending = pendingAiInput;
+          setPendingAiInput(null);
+          if (pending) {
+            await handleRun(`ai ${pending}`);
+          }
+        }}
+      />
       <div className="flex flex-1 overflow-hidden">
         <aside
           className={`${sidebarWidth} ${sidebarBgClass} border-r px-3 py-3 text-xs flex flex-col gap-3 transition-all duration-200`}
@@ -249,15 +351,15 @@ export default function TerminalLayout({ theme, onThemeChange }) {
           )}
         </aside>
 
-        <main
-          className="flex-1 flex flex-col relative"
-          onClick={() => hiddenInputRef.current?.focus()}
-        >
+        <main className="flex-1 flex flex-col relative">
           <div className="absolute top-4 right-8 z-10">
             <ThemeToggle theme={theme} onChange={onThemeChange} />
           </div>
 
-          <div className="flex-1 overflow-y-auto px-0 pt-4 pb-2">
+          <div
+            className="flex-1 overflow-y-auto px-0 pt-4 pb-2"
+            style={{ userSelect: "text" }}
+          >
             <OutputList outputs={activeSession?.outputs || []} theme={theme} />
           </div>
 
@@ -267,6 +369,7 @@ export default function TerminalLayout({ theme, onThemeChange }) {
               color: tokens.foreground,
               borderTopColor: tokens.border,
             }}
+            onClick={() => hiddenInputRef.current?.focus()}
           >
             <div className="flex-1">
               <span style={{ color: tokens.accent }}>user</span>

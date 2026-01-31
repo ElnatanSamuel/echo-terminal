@@ -7,7 +7,7 @@ export default function OutputList({ outputs, theme }) {
   return (
     <div
       className="h-full w-full px-2 py-6 font-mono text-[13px]"
-      style={{ color: tokens.foreground }}
+      style={{ color: tokens.foreground, userSelect: "text" }}
     >
       <div className="w-full h-full">
         {outputs.length === 0 && (
